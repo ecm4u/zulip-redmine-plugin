@@ -1,4 +1,8 @@
-require File.expand_path('lib/redmine_zulip', __dir__)
+# Redmine >= 6: plugin lib/ is autoloaded by Zeitwerk (not on $LOAD_PATH),
+# and this file already runs inside to_prepare -> patch directly.
+Issue.include RedmineZulip::IssuePatch unless Issue < RedmineZulip::IssuePatch
+Project.include RedmineZulip::ProjectPatch unless Project < RedmineZulip::ProjectPatch
+ProjectsController.helper RedmineZulip::ProjectSettingsTabs
 
 Redmine::Plugin.register :redmine_zulip do
   name 'Zulip'
@@ -8,7 +12,7 @@ Redmine::Plugin.register :redmine_zulip do
   url 'https://github.com/zulip/zulip-redmine-plugin'
   author_url 'https://www.zulip.org/'
 
-  requires_redmine version_or_higher: '4.0.0'
+  requires_redmine version_or_higher: '6.0.0'
 
   settings partial: "settings/redmine_zulip", default: {
     "zulip_url" => "",
